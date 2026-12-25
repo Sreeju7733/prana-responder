@@ -310,9 +310,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   Align(
                     alignment: Alignment.topLeft,
                     child: Container(
-                      width: 24,
-                      height: 24,
+                      width: 28,
+                      height: 28,
                       decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(topLeft: Radius.circular(20)),
                         border: Border(
                           top: BorderSide(color: ResponderColors.primary, width: 4),
                           left: BorderSide(color: ResponderColors.primary, width: 4),
@@ -321,11 +322,40 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     ),
                   ),
                   Align(
+                    alignment: Alignment.topRight,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(topRight: Radius.circular(20)),
+                        border: Border(
+                          top: BorderSide(color: ResponderColors.primary, width: 4),
+                          right: BorderSide(color: ResponderColors.primary, width: 4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20)),
+                        border: Border(
+                          bottom: BorderSide(color: ResponderColors.primary, width: 4),
+                          left: BorderSide(color: ResponderColors.primary, width: 4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Align(
                     alignment: Alignment.bottomRight,
                     child: Container(
-                      width: 24,
-                      height: 24,
+                      width: 28,
+                      height: 28,
                       decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(bottomRight: Radius.circular(20)),
                         border: Border(
                           bottom: BorderSide(color: ResponderColors.primary, width: 4),
                           right: BorderSide(color: ResponderColors.primary, width: 4),

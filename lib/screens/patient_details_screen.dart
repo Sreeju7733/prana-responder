@@ -456,7 +456,8 @@ class PatientDetailsScreen extends StatelessWidget {
                   ),
                   // Blood Group Highlight
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    constraints: const BoxConstraints(minWidth: 72, maxWidth: 110),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: ResponderColors.primaryLight,
                       borderRadius: BorderRadius.circular(14),
@@ -473,12 +474,15 @@ class PatientDetailsScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          data.bloodGroup,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: ResponderColors.primary,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            data.bloodGroup,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: ResponderColors.primary,
+                            ),
                           ),
                         ),
                       ],
