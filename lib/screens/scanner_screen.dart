@@ -90,7 +90,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
   Future<void> _processCode(String code) async {
     setState(() => _isProcessing = true);
-    _scannerController.stop();
+    try {
+      await _scannerController.stop();
+    } catch (_) {}
 
     try {
       final data = await _scanService.fetchPatientDetails(code);
@@ -113,7 +115,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
     } finally {
       if (mounted) {
         setState(() => _isProcessing = false);
-        _scannerController.start();
+        try {
+          await _scannerController.start();
+        } catch (_) {}
       }
     }
   }
@@ -271,6 +275,25 @@ class _ScannerScreenState extends State<ScannerScreen> {
           MobileScanner(
             controller: _scannerController,
             onDetect: _handleBarcode,
+            errorBuilder: (context, error) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.videocam_off_outlined, color: Colors.white70, size: 48),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Camera unavailable (${error.errorCode.name}).\nUse Manual Lookup below.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
 
           // Clean Minimal Reticle

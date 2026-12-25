@@ -22,7 +22,7 @@ class ScanService {
           final key = p.substring(0, idx).toUpperCase();
           final val = p.substring(idx + 1).trim();
           if (key == 'PID') {
-            return val;
+            return val.toUpperCase();
           }
         }
       }
@@ -88,6 +88,27 @@ class ScanService {
 
     // 4. Return cached complete profile if available offline
     if (cachedRecord != null) {
+      // If cached record has empty or single contact, but qrEmbedded or fallback has more contacts, enhance it
+      if (cachedRecord.contacts.length < 2 && qrEmbedded != null && qrEmbedded.contacts.length >= 2) {
+        return PatientScanData(
+          pranaId: cachedRecord.pranaId,
+          fullName: cachedRecord.fullName,
+          age: cachedRecord.age,
+          gender: cachedRecord.gender,
+          bloodGroup: cachedRecord.bloodGroup,
+          criticalAlerts: cachedRecord.criticalAlerts,
+          currentMedications: cachedRecord.currentMedications,
+          conditions: cachedRecord.conditions,
+          devices: cachedRecord.devices,
+          surgeries: cachedRecord.surgeries,
+          vitals: cachedRecord.vitals,
+          emergencyContact: cachedRecord.emergencyContact,
+          contacts: qrEmbedded.contacts,
+          source: cachedRecord.source,
+          scannedAt: cachedRecord.scannedAt,
+          version: cachedRecord.version,
+        );
+      }
       return cachedRecord;
     }
 
@@ -225,7 +246,7 @@ class ScanService {
 
       final pid = kv['PID'] ?? fallbackPid;
       final name = kv['NAME'] ?? 'Patient ($pid)';
-      final bg = kv['BG'] ?? kv['BLOOD'] ?? 'O+';
+      final bg = kv['BG'] ?? kv['BLOOD'] ?? 'N/A';
       final ageStr = kv['AGE'] ?? '0';
       final age = int.tryParse(ageStr) ?? 0;
       final gender = kv['GENDER'] ?? 'Unspecified';
@@ -246,6 +267,50 @@ class ScanService {
       }
 
       final contact = kv['CONTACT'] ?? kv['RELAY'] ?? 'Hospital Emergency Relay On-File';
+      final List<EmergencyContact> contactList = [];
+
+      // Parse structured contacts if provided (supports multiple contacts separated by semicolon or comma)
+      final rawContacts = [
+        if (kv['CONTACT'] != null && kv['CONTACT']!.isNotEmpty) kv['CONTACT']!,
+        if (kv['CONTACT2'] != null && kv['CONTACT2']!.isNotEmpty) kv['CONTACT2']!,
+        if (kv['RELAY'] != null && kv['RELAY']!.isNotEmpty && kv['RELAY'] != kv['CONTACT']) kv['RELAY']!,
+      ];
+
+      for (int i = 0; i < rawContacts.length; i++) {
+        final cStr = rawContacts[i];
+        final subParts = cStr.split(';');
+        for (final item in subParts) {
+          final trimmedItem = item.trim();
+          if (trimmedItem.isEmpty) continue;
+          final cSegments = trimmedItem.split(':');
+          if (cSegments.length >= 2) {
+            final cName = cSegments[0].trim();
+            final cPhone = cSegments.sublist(1).join(':').trim();
+            contactList.add(EmergencyContact(
+              name: cName,
+              relationship: 'Emergency Contact',
+              phone: cPhone,
+              isPrimary: contactList.isEmpty,
+            ));
+          } else {
+            contactList.add(EmergencyContact(
+              name: trimmedItem,
+              relationship: 'Emergency Relay',
+              phone: trimmedItem.replaceAll(RegExp(r'[^\d+]'), ''),
+              isPrimary: contactList.isEmpty,
+            ));
+          }
+        }
+      }
+
+      if (contactList.isEmpty) {
+        contactList.add(EmergencyContact(
+          name: contact,
+          relationship: 'Hospital Relay',
+          phone: contact.replaceAll(RegExp(r'[^\d+]'), ''),
+          isPrimary: true,
+        ));
+      }
 
       return PatientScanData(
         pranaId: pid,
@@ -260,6 +325,7 @@ class ScanService {
         surgeries: const [],
         vitals: const [],
         emergencyContact: contact,
+        contacts: contactList,
         source: 'LOCAL ENCRYPTED STORAGE (OFFLINE)',
         scannedAt: DateTime.now().toLocal().toString().substring(11, 19),
         version: 1,

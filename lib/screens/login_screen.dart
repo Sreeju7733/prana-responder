@@ -99,7 +99,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _showToast(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Text(
           message,
@@ -206,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
-                        enabled: !_isOtpSent || !_isLoading,
+                        enabled: !_isOtpSent && !_isLoading,
                         style: const TextStyle(
                           color: ResponderColors.textPrimary,
                           fontWeight: FontWeight.w600,

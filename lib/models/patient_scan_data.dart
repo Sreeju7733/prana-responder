@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class EmergencyContact {
   final String name;
   final String relationship;
@@ -18,12 +20,24 @@ class EmergencyContact {
         'isPrimary': isPrimary,
       };
 
-  factory EmergencyContact.fromJson(Map<String, dynamic> json) => EmergencyContact(
-        name: json['name'] ?? json['contact_name'] ?? 'Emergency Contact',
-        relationship: json['relationship'] ?? json['relation'] ?? 'Next of kin',
-        phone: json['phone'] ?? json['phone_number'] ?? json['mobile'] ?? '',
-        isPrimary: json['isPrimary'] == true || json['is_primary'] == true,
-      );
+  factory EmergencyContact.fromJson(Map<String, dynamic> json) {
+    String phone = json['phone'] ?? json['phone_number'] ?? json['mobile'] ?? '';
+    if (phone.isEmpty && json['encrypted_phone'] is String) {
+      final enc = json['encrypted_phone'] as String;
+      if (enc.startsWith('ENC:')) {
+        try {
+          phone = String.fromCharCodes(base64Decode(enc.substring(4)));
+        } catch (_) {}
+      }
+    }
+
+    return EmergencyContact(
+      name: json['name'] ?? json['contact_name'] ?? 'Emergency Contact',
+      relationship: json['relationship'] ?? json['relation'] ?? 'Next of kin',
+      phone: phone,
+      isPrimary: json['isPrimary'] == true || json['is_primary'] == true,
+    );
+  }
 }
 
 class PatientScanData {
@@ -201,13 +215,19 @@ class PatientScanData {
       devices: [],
       surgeries: [],
       vitals: [],
-      emergencyContact: '108 Dispatch Relay / On-File',
+      emergencyContact: '108 Ambulance Dispatch Relay • 108',
       contacts: [
         EmergencyContact(
           name: '108 Ambulance Dispatch Relay',
           relationship: 'National EMS Relay',
           phone: '108',
           isPrimary: true,
+        ),
+        EmergencyContact(
+          name: 'Central Hospital Emergency Desk',
+          relationship: 'Hospital EMS Desk',
+          phone: '112',
+          isPrimary: false,
         ),
       ],
       source: 'OFFLINE TACTICAL FALLBACK',
